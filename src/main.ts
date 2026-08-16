@@ -1,6 +1,13 @@
-import { Plugin } from "obsidian";
+import { Notice, Plugin } from "obsidian";
 
+import { EVENT_BLOCK } from "./blocks/event";
 import { VIEW_TYPE_DAYWEAVE_DASHBOARD } from "./constants";
+import { BlockRegistry } from "./core/block-registry";
+import { JournalService } from "./core/journal-service";
+import { MarkdownService } from "./core/markdown-service";
+import { BlockModal } from "./modals/block-modal";
+import { DailyNoteService } from "./services/daily-note-service";
+import { FileService } from "./services/file-service";
 import { DayWeaveSettingTab } from "./settings/settings-tab";
 import { parseSettings } from "./settings/settings";
 import type { DayWeaveSettings } from "./settings/settings";
@@ -8,13 +15,20 @@ import { DayWeaveDashboardView } from "./views/dashboard-view";
 
 export default class DayWeavePlugin extends Plugin {
 	settings!: DayWeaveSettings;
+	private readonly blockRegistry = new BlockRegistry();
+	private journalService!: JournalService;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
+		this.registerBlocks();
+		this.initializeServices();
 
 		this.registerView(
 			VIEW_TYPE_DAYWEAVE_DASHBOARD,
-			(leaf) => new DayWeaveDashboardView(leaf)
+			(leaf) =>
+				new DayWeaveDashboardView(leaf, this.blockRegistry, (blockId) => {
+					this.openBlockModal(blockId);
+				})
 		);
 
 		this.addRibbonIcon("calendar-heart", "Open DayWeave", () => {
@@ -27,6 +41,12 @@ export default class DayWeavePlugin extends Plugin {
 			callback: () => {
 				void this.openDashboard();
 			}
+		});
+
+		this.addCommand({
+			id: "add-event",
+			name: "Add Event",
+			callback: () => this.openBlockModal(EVENT_BLOCK.id)
 		});
 
 		this.addSettingTab(new DayWeaveSettingTab(this.app, this));
@@ -44,6 +64,37 @@ export default class DayWeavePlugin extends Plugin {
 
 	async saveSettings(): Promise<void> {
 		await this.saveData(this.settings);
+	}
+
+	private registerBlocks(): void {
+		this.blockRegistry.register(EVENT_BLOCK);
+	}
+
+	private initializeServices(): void {
+		const fileService = new FileService(this.app.vault);
+		const markdownService = new MarkdownService();
+		const dailyNoteService = new DailyNoteService(fileService, markdownService);
+		this.journalService = new JournalService(
+			this.blockRegistry,
+			dailyNoteService
+		);
+	}
+
+	private openBlockModal(blockId: string): void {
+		const definition = this.blockRegistry.get(blockId);
+		if (!definition) {
+			new Notice(`DayWeave block is not available: ${blockId}`);
+			return;
+		}
+
+		new BlockModal(this.app, definition, async (data) => {
+			const path = await this.journalService.capture(
+				definition.id,
+				data,
+				this.settings
+			);
+			new Notice(`${definition.name} saved to ${path}`);
+		}).open();
 	}
 
 	private async loadSettings(): Promise<void> {

@@ -6,20 +6,28 @@ DayWeave 是一个面向 Obsidian 的结构化人生记录插件。它帮助你�
 
 ## 当前版本
 
-V0.1 Phase 1 提供可运行的插件骨架：
+V0.1 Phase 2 提供第一个可实际使用的 Event 记录流程：
 
 - DayWeave Dashboard 与六种记录入口
 - Obsidian Ribbon 图标
 - `DayWeave: Open Today` 命令
 - Daily Notes、People 与界面设置
 - 深色、浅色和自定义主题友好的原生 CSS
+- `JournalBlockDefinition` 与 `BlockRegistry`
+- 通用结构化 Block Modal，支持 `Cmd/Ctrl + Enter` 保存
+- Event Block 按需创建 Daily Note，并安全追加到 `## ✨ Events`
+- `DayWeave: Add Event` 命令
 
-卡片表单、Daily Note 写入和人物页面将在 Phase 2 接入。当前点击卡片只会显示阶段提示，不会修改 Vault。
+People、Learning、Insight、Idea 和 Decision 仍显示后续阶段提示，不会修改 Vault。
 
 ## 架构
 
 ```text
 src/
+├── blocks/                    # 独立 Block 定义与 Markdown 渲染
+├── core/                      # Registry、Journal 协调和纯 Markdown 服务
+├── modals/                    # 数据驱动的通用结构化表单
+├── services/                  # Daily Note 与 Vault 文件边界
 ├── main.ts                    # 插件生命周期与 Obsidian 集成
 ├── constants.ts               # 稳定标识与文案常量
 ├── settings/
@@ -29,7 +37,7 @@ src/
     └── dashboard-view.ts      # Dashboard 视图
 ```
 
-Phase 1 刻意保持骨架小而清晰。下一阶段会在 `core/`、`blocks/`、`modals/` 与 `services/` 中加入 Block Registry、结构化表单和 Markdown 服务，避免 UI 直接操作 Vault。
+UI 不直接操作 Vault。新增 Block 只需注册一个定义，Journal 与文件保存链路无需增加类型分支。
 
 ## 开发
 
@@ -38,6 +46,7 @@ Phase 1 刻意保持骨架小而清晰。下一阶段会在 `core/`、`blocks/`�
 ```bash
 npm install
 npm run typecheck
+npm test
 npm run build
 ```
 
@@ -56,13 +65,16 @@ npm run dev
 
 开发插件有修改 Vault 的能力。请先在独立测试 Vault 中验证，再放入日常使用的 Vault。
 
-## Phase 1 验收
+## Phase 2 验收
 
 - 启用插件后 Dashboard 默认打开。
 - 点击左侧 Ribbon 的日历爱心图标可重新打开 Dashboard。
 - 命令面板可以执行 `DayWeave: Open Today`。
 - 六张卡片在深色与浅色主题下均清晰可读。
 - 设置页可以保存 Daily Notes Folder、Date Format、People Folder、自动创建人物页面与启动时打开 Dashboard。
+- 点击 Event 或运行 `DayWeave: Add Event` 可以打开结构化表单。
+- 保存后按需创建当天 Daily Note；已有文件和已有 Section 不会被覆盖。
+- 同一天可以连续添加多条 Event，其他二级 Section 保持原位。
 
 ## 产品原则
 
