@@ -1,6 +1,7 @@
 import { ItemView, Notice, WorkspaceLeaf, setIcon } from "obsidian";
 
 import { DAYWEAVE_TAGLINE, VIEW_TYPE_DAYWEAVE_DASHBOARD } from "../constants";
+import type { BlockRegistry } from "../core/block-registry";
 
 interface DashboardCard {
 	id: string;
@@ -49,7 +50,11 @@ const DASHBOARD_CARDS: readonly DashboardCard[] = [
 ];
 
 export class DayWeaveDashboardView extends ItemView {
-	constructor(leaf: WorkspaceLeaf) {
+	constructor(
+		leaf: WorkspaceLeaf,
+		private readonly registry: BlockRegistry,
+		private readonly onCapture: (blockId: string) => void
+	) {
 		super(leaf);
 	}
 
@@ -99,29 +104,37 @@ export class DayWeaveDashboardView extends ItemView {
 	}
 
 	private renderCard(containerEl: HTMLElement, card: DashboardCard): void {
+		const definition = this.registry.get(card.id);
+		const name = definition?.name ?? card.name;
+		const icon = definition?.icon ?? card.icon;
+		const description = definition?.description ?? card.description;
 		const cardEl = containerEl.createEl("button", {
 			cls: "dayweave-dashboard__card",
 			attr: {
 				type: "button",
-				"aria-label": `Add ${card.name}`,
+				"aria-label": `Add ${name}`,
 				"data-dayweave-block": card.id
 			}
 		});
 		const iconEl = cardEl.createSpan("dayweave-dashboard__card-icon");
-		setIcon(iconEl, card.icon);
+		setIcon(iconEl, icon);
 
 		const copyEl = cardEl.createDiv("dayweave-dashboard__card-copy");
 		copyEl.createEl("strong", {
 			cls: "dayweave-dashboard__card-name",
-			text: card.name
+			text: name
 		});
 		copyEl.createEl("span", {
 			cls: "dayweave-dashboard__card-description",
-			text: card.description
+			text: description
 		});
 
 		cardEl.addEventListener("click", () => {
-			new Notice(`${card.name} capture will arrive in DayWeave Phase 2.`);
+			if (!definition) {
+				new Notice(`${name} capture is planned for a later phase.`);
+				return;
+			}
+			this.onCapture(definition.id);
 		});
 	}
 }

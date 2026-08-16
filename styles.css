@@ -138,3 +138,51 @@
 		transition: none;
 	}
 }
+
+.dayweave-block-modal {
+	width: min(640px, calc(100vw - 32px));
+}
+
+.dayweave-block-modal__description {
+	margin: 0 0 18px;
+	color: var(--text-muted);
+}
+
+.dayweave-block-modal .setting-item {
+	align-items: flex-start;
+}
+
+.dayweave-block-modal .setting-item-info {
+	flex: 0 0 34%;
+}
+
+.dayweave-block-modal .setting-item-control,
+.dayweave-block-modal input[type="text"],
+.dayweave-block-modal input[type="date"],
+.dayweave-block-modal textarea {
+	width: 100%;
+}
+
+.dayweave-block-modal textarea {
+	min-height: 84px;
+	resize: vertical;
+}
+
+.dayweave-block-modal__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 22px;
+}
+
+@media (max-width: 650px) {
+	.dayweave-block-modal .setting-item {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.dayweave-block-modal .setting-item-info,
+	.dayweave-block-modal .setting-item-control {
+		width: 100%;
+	}
+}
