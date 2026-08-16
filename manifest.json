@@ -1,0 +1,10 @@
+{
+  "id": "dayweave",
+  "name": "DayWeave",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Weave meaningful moments into a structured, local-first life journal.",
+  "author": "Dreamaker203",
+  "authorUrl": "https://github.com/Dreamaker203",
+  "isDesktopOnly": false
+}

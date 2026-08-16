@@ -1,0 +1,26 @@
+{
+  "name": "dayweave",
+  "version": "0.1.0",
+  "description": "A structured, local-first life journaling plugin for Obsidian.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "build": "npm run typecheck && node esbuild.config.mjs production"
+  },
+  "keywords": [
+    "obsidian",
+    "journal",
+    "markdown",
+    "local-first"
+  ],
+  "author": "Dreamaker203",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/node": "^22.15.17",
+    "esbuild": "^0.25.5",
+    "obsidian": "latest",
+    "typescript": "^5.8.3"
+  }
+}

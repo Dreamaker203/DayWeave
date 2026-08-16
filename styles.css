@@ -1,0 +1,140 @@
+.dayweave-dashboard {
+	height: 100%;
+	overflow-y: auto;
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+
+.dayweave-dashboard__shell {
+	width: min(880px, 100%);
+	margin: 0 auto;
+	padding: clamp(40px, 8vh, 88px) clamp(20px, 5vw, 52px) 64px;
+}
+
+.dayweave-dashboard__header {
+	margin-bottom: 34px;
+	text-align: center;
+}
+
+.dayweave-dashboard__date {
+	margin: 0 0 14px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.dayweave-dashboard__title {
+	margin: 0;
+	color: var(--text-normal);
+	font-size: clamp(26px, 4vw, 38px);
+	font-weight: 650;
+	letter-spacing: -0.025em;
+	line-height: 1.25;
+}
+
+.dayweave-dashboard__tagline {
+	margin: 12px 0 0;
+	color: var(--text-muted);
+	font-size: var(--font-ui-medium);
+}
+
+.dayweave-dashboard__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.dayweave-dashboard__card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 116px;
+	padding: 20px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-l);
+	background: var(--background-secondary);
+	box-shadow: var(--shadow-s);
+	color: var(--text-normal);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition:
+		transform 140ms ease,
+		border-color 140ms ease,
+		background-color 140ms ease,
+		box-shadow 140ms ease;
+}
+
+.dayweave-dashboard__card:hover {
+	transform: translateY(-2px);
+	border-color: var(--interactive-accent);
+	background: var(--background-secondary-alt);
+	box-shadow: var(--shadow-l);
+}
+
+.dayweave-dashboard__card:active {
+	transform: translateY(0);
+}
+
+.dayweave-dashboard__card:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 2px;
+}
+
+.dayweave-dashboard__card-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--radius-m);
+	background: var(--background-modifier-hover);
+	color: var(--interactive-accent);
+}
+
+.dayweave-dashboard__card-icon svg {
+	width: 23px;
+	height: 23px;
+	stroke-width: 1.8;
+}
+
+.dayweave-dashboard__card-copy {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.dayweave-dashboard__card-name {
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-semibold);
+}
+
+.dayweave-dashboard__card-description {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	line-height: 1.45;
+}
+
+@media (max-width: 650px) {
+	.dayweave-dashboard__shell {
+		padding-top: 36px;
+	}
+
+	.dayweave-dashboard__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dayweave-dashboard__card {
+		min-height: 100px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dayweave-dashboard__card {
+		transition: none;
+	}
+}
