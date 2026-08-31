@@ -3,6 +3,11 @@ import { TFile, TFolder, Vault, normalizePath } from "obsidian";
 export class FileService {
 	constructor(private readonly vault: Vault) {}
 
+	async readTextFile(path: string): Promise<string | null> {
+		const file = this.getFile(normalizePath(path));
+		return file ? this.vault.cachedRead(file) : null;
+	}
+
 	async getOrCreateFile(path: string, initialContent: string): Promise<TFile> {
 		const normalizedPath = normalizePath(path);
 		const existingFile = this.getFile(normalizedPath);

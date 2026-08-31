@@ -11,13 +11,6 @@ import {
 
 const INSIGHT_FIELDS: readonly JournalFieldDefinition[] = [
 	{
-		id: "title",
-		label: "标题",
-		type: "text",
-		prompt: "如果愿意，给这份新认知起一个名字",
-		placeholder: "例如：关于职业发展的一个新认识"
-	},
-	{
 		id: "realization",
 		label: "我突然意识到",
 		type: "textarea",
@@ -57,6 +50,13 @@ const INSIGHT_FIELDS: readonly JournalFieldDefinition[] = [
 		prompt: "这份认知会改变你的什么行动？",
 		placeholder: "这份新认知会改变什么行动？",
 		rows: 3
+	},
+	{
+		id: "title",
+		label: "标题",
+		type: "text",
+		prompt: "最后，要给这份新认知起一个名字吗？",
+		placeholder: "例如：关于职业发展的一个新认识"
 	}
 ];
 

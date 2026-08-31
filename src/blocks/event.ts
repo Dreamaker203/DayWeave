@@ -11,13 +11,6 @@ import {
 
 const EVENT_FIELDS: readonly JournalFieldDefinition[] = [
 	{
-		id: "title",
-		label: "标题",
-		type: "text",
-		prompt: "如果愿意，给这件事起一个名字",
-		placeholder: "例如：项目第一次获得领导认可"
-	},
-	{
 		id: "whatHappened",
 		label: "发生了什么",
 		type: "textarea",
@@ -49,6 +42,13 @@ const EVENT_FIELDS: readonly JournalFieldDefinition[] = [
 		prompt: "这件事为你留下了什么？",
 		placeholder: "这件事留下了什么启发？",
 		rows: 3
+	},
+	{
+		id: "title",
+		label: "标题",
+		type: "text",
+		prompt: "最后，要给这件事起一个名字吗？",
+		placeholder: "例如：项目第一次获得领导认可"
 	}
 ];
 

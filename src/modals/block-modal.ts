@@ -1,4 +1,4 @@
-import { Modal, Notice } from "obsidian";
+import { Modal, Notice, setIcon } from "obsidian";
 
 import type {
 	JournalBlockData,
@@ -26,7 +26,8 @@ export class BlockModal extends Modal {
 
 	onOpen(): void {
 		this.modalEl.addClass("dayweave-block-modal");
-		this.titleEl.setText(this.definition.name);
+		this.modalEl.setAttribute("aria-label", `${this.definition.name} capture`);
+		this.titleEl.empty();
 		this.renderStep();
 		this.scope.register(["Mod"], "Enter", (event) => {
 			event.preventDefault();
@@ -44,7 +45,7 @@ export class BlockModal extends Modal {
 		this.actionButtons = [];
 
 		const field = this.session.currentField;
-		this.renderProgress();
+		this.renderContext();
 
 		this.contentEl.createEl("h2", {
 			cls: "dayweave-block-modal__question",
@@ -58,26 +59,42 @@ export class BlockModal extends Modal {
 		}
 
 		this.renderInput(field);
+		this.renderNextQuestion();
 		this.renderActions();
 	}
 
-	private renderProgress(): void {
-		const metaEl = this.contentEl.createDiv("dayweave-block-modal__meta");
-		metaEl.createSpan({
-			text: this.session.isFirst ? "快速记录" : "继续补充"
-		});
-		metaEl.createSpan({
-			text: `${this.session.position} / ${this.session.total}`
-		});
+	private renderNextQuestion(): void {
+		const nextField = this.session.nextField;
+		if (!nextField) {
+			return;
+		}
 
-		const trackEl = this.contentEl.createDiv("dayweave-block-modal__progress");
-		const valueEl = trackEl.createDiv("dayweave-block-modal__progress-value");
-		valueEl.style.width = `${(this.session.position / this.session.total) * 100}%`;
+		const cueEl = this.contentEl.createDiv(
+			"dayweave-block-modal__next-question"
+		);
+		cueEl.createSpan({ text: "愿意的话，接着想一想" });
+		cueEl.createEl("p", { text: nextField.prompt ?? nextField.label });
+	}
+
+	private renderContext(): void {
+		const contextEl = this.contentEl.createDiv("dayweave-block-modal__context");
+		const identityEl = contextEl.createDiv(
+			"dayweave-block-modal__identity"
+		);
+		const iconEl = identityEl.createSpan("dayweave-block-modal__icon");
+		setIcon(iconEl, this.definition.icon);
+		identityEl.createSpan({ text: this.definition.name });
+		contextEl.createSpan({
+			cls: "dayweave-block-modal__step",
+			text: `${String(this.session.position).padStart(2, "0")} / ${String(
+				this.session.total
+			).padStart(2, "0")}`
+		});
 	}
 
 	private renderInput(field: JournalFieldDefinition): void {
 		const inputContainer = this.contentEl.createDiv(
-			"dayweave-block-modal__input"
+			"dayweave-block-modal__writing"
 		);
 		const isPrimary = field.id === this.definition.capture.primaryFieldId;
 
@@ -104,8 +121,8 @@ export class BlockModal extends Modal {
 					});
 		inputEl.addClass(
 			isPrimary
-				? "dayweave-block-modal__primary-input"
-				: "dayweave-block-modal__secondary-input"
+				? "dayweave-block-modal__writing-area is-primary"
+				: "dayweave-block-modal__writing-area is-secondary"
 		);
 		inputEl.placeholder = field.placeholder ?? "";
 		inputEl.value = this.readCurrentTextValue();
@@ -125,7 +142,7 @@ export class BlockModal extends Modal {
 		this.createButton(quietActionsEl, "取消", () => this.close());
 		quietActionsEl.createSpan({
 			cls: "dayweave-block-modal__shortcut",
-			text: "⌘/Ctrl + Enter 保存"
+			text: "⌘/Ctrl ↵"
 		});
 
 		const stepActionsEl = footerEl.createDiv(
@@ -155,7 +172,7 @@ export class BlockModal extends Modal {
 		if (!this.session.isLast) {
 			const continueButton = this.createButton(
 				stepActionsEl,
-				"继续",
+				this.session.isFirst ? "继续深入" : "下一问",
 				() => this.continueCapture()
 			);
 			continueButton.addClass("dayweave-block-modal__continue");
@@ -163,7 +180,7 @@ export class BlockModal extends Modal {
 
 		const saveButton = this.createButton(
 			stepActionsEl,
-			"保存",
+			"留在今天",
 			() => void this.submit()
 		);
 		saveButton.addClass("mod-cta");
@@ -204,6 +221,7 @@ export class BlockModal extends Modal {
 		this.setSubmitting(true);
 		try {
 			await this.onSubmit(this.session.getData());
+			await this.showCompletion();
 			this.close();
 		} catch (error: unknown) {
 			const message = error instanceof Error ? error.message : "Unknown error";
@@ -229,7 +247,7 @@ export class BlockModal extends Modal {
 		this.isSubmitting = value;
 		for (const button of this.actionButtons) {
 			if (button.dataset.dayweaveAction === "save") {
-				button.setText(value ? "保存中…" : "保存");
+				button.setText(value ? "正在织入…" : "留在今天");
 			}
 		}
 		this.updateActionStates();
@@ -238,5 +256,24 @@ export class BlockModal extends Modal {
 	private readCurrentTextValue(): string {
 		const value: JournalFieldValue = this.session.currentValue;
 		return typeof value === "string" ? value : "";
+	}
+
+	private async showCompletion(): Promise<void> {
+		this.contentEl.empty();
+		this.actionButtons = [];
+		const completionEl = this.contentEl.createDiv(
+			"dayweave-block-modal__completion"
+		);
+		completionEl.setAttribute("role", "status");
+		completionEl.setAttribute("aria-live", "polite");
+		const iconEl = completionEl.createSpan(
+			"dayweave-block-modal__completion-icon"
+		);
+		setIcon(iconEl, "check");
+		completionEl.createEl("h2", { text: "已织入今天" });
+		completionEl.createEl("p", { text: "Woven into today." });
+		await new Promise<void>((resolve) => {
+			window.setTimeout(resolve, 700);
+		});
 	}
 }
