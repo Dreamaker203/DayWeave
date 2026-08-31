@@ -4,6 +4,7 @@ import type {
 	JournalFieldDefinition
 } from "../core/block";
 import { createWikiLink } from "../utils/wiki-link";
+import { appendLabeledField, readTextField } from "./block-rendering";
 
 const LEARNING_FIELDS: readonly JournalFieldDefinition[] = [
 	{
@@ -51,29 +52,30 @@ export const LEARNING_BLOCK: JournalBlockDefinition = {
 	fields: LEARNING_FIELDS,
 	render(data: JournalBlockData): string {
 		const sections: string[] = [
-			`### ${createWikiLink(readText(data, "topic"))}`
+			`### ${createWikiLink(readTextField(data, "topic"))}`
 		];
 
-		appendField(sections, "今天真正理解了", readText(data, "learned"));
-		appendField(sections, "我的理解", readText(data, "explanation"));
-		appendField(sections, "还没弄懂", readText(data, "unclear"));
+		appendLabeledField(
+			sections,
+			"今天真正理解了",
+			readTextField(data, "learned")
+		);
+		appendLabeledField(
+			sections,
+			"我的理解",
+			readTextField(data, "explanation")
+		);
+		appendLabeledField(
+			sections,
+			"还没弄懂",
+			readTextField(data, "unclear")
+		);
 
-		const relatedNote = readText(data, "relatedNote");
+		const relatedNote = readTextField(data, "relatedNote");
 		if (relatedNote.length > 0) {
-			appendField(sections, "相关笔记", createWikiLink(relatedNote));
+			appendLabeledField(sections, "相关笔记", createWikiLink(relatedNote));
 		}
 
 		return sections.join("\n\n");
 	}
 };
-
-function readText(data: JournalBlockData, fieldId: string): string {
-	const value = data[fieldId];
-	return typeof value === "string" ? value.trim() : "";
-}
-
-function appendField(target: string[], label: string, value: string): void {
-	if (value.length > 0) {
-		target.push(`**${label}**\n\n${value}`);
-	}
-}

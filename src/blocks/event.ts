@@ -3,6 +3,11 @@ import type {
 	JournalBlockDefinition,
 	JournalFieldDefinition
 } from "../core/block";
+import {
+	appendLabeledField,
+	normalizeHeadingText,
+	readTextField
+} from "./block-rendering";
 
 const EVENT_FIELDS: readonly JournalFieldDefinition[] = [
 	{
@@ -50,29 +55,26 @@ export const EVENT_BLOCK: JournalBlockDefinition = {
 	sectionHeading: "## ✨ Events",
 	fields: EVENT_FIELDS,
 	render(data: JournalBlockData): string {
-		const title = normalizeHeading(readText(data, "title"));
+		const title = normalizeHeadingText(readTextField(data, "title"));
 		const sections: string[] = [`### ${title}`];
 
-		appendField(sections, "发生了什么", readText(data, "whatHappened"));
-		appendField(sections, "为什么值得记录", readText(data, "whyItMatters"));
-		appendField(sections, "我的感受", readText(data, "feeling"));
-		appendField(sections, "带来的启发", readText(data, "takeaway"));
+		appendLabeledField(
+			sections,
+			"发生了什么",
+			readTextField(data, "whatHappened")
+		);
+		appendLabeledField(
+			sections,
+			"为什么值得记录",
+			readTextField(data, "whyItMatters")
+		);
+		appendLabeledField(sections, "我的感受", readTextField(data, "feeling"));
+		appendLabeledField(
+			sections,
+			"带来的启发",
+			readTextField(data, "takeaway")
+		);
 
 		return sections.join("\n\n");
 	}
 };
-
-function readText(data: JournalBlockData, fieldId: string): string {
-	const value = data[fieldId];
-	return typeof value === "string" ? value.trim() : "";
-}
-
-function normalizeHeading(value: string): string {
-	return value.replace(/\s*\r?\n\s*/g, " ").trim();
-}
-
-function appendField(target: string[], label: string, value: string): void {
-	if (value.length > 0) {
-		target.push(`**${label}**\n\n${value}`);
-	}
-}
