@@ -6,7 +6,7 @@ DayWeave 是一个面向 Obsidian 的结构化人生记录插件。它帮助你�
 
 ## 当前版本
 
-V0.1 Phase 3 提供 Event 与 People 两个可实际使用的记录流程：
+V0.1 Phase 4 提供 Event、People 与 Learning 三个可实际使用的记录流程：
 
 - DayWeave Dashboard 与六种记录入口
 - Obsidian Ribbon 图标
@@ -19,8 +19,9 @@ V0.1 Phase 3 提供 Event 与 People 两个可实际使用的记录流程：
 - `DayWeave: Add Event` 命令
 - People Block、`DayWeave: Add Person` 命令与人物双链
 - 按需创建人物页面，并为已有页面去重追加 Daily Note 交互
+- Learning Block、`DayWeave: Add Learning` 命令与知识双链
 
-Learning、Insight、Idea 和 Decision 仍显示后续阶段提示，不会修改 Vault。
+Insight、Idea 和 Decision 仍显示后续阶段提示，不会修改 Vault。
 
 ## 架构
 
@@ -79,6 +80,7 @@ npm run dev
 - 同一天可以连续添加多条 Event，其他二级 Section 保持原位。
 - People 表单保存后会写入 `## 👥 People`，并在开关启用时创建或更新人物页面。
 - 同一个人在同一天重复记录时，人物页面不会重复添加相同 Interaction。
+- Learning 表单会写入 `## 📚 Learning`，主题和相关笔记使用标准 Obsidian 双链。
 
 ## 产品原则
 
