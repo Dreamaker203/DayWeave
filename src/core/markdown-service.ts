@@ -13,6 +13,27 @@ export class MarkdownService {
 		].join("\n");
 	}
 
+	createPersonNote(
+		displayName: string,
+		firstMetDate: string,
+		dailyNoteLink: string
+	): string {
+		return [
+			`# ${displayName}`,
+			"",
+			"## Basic Info",
+			"",
+			"## First Met",
+			firstMetDate,
+			"",
+			"## Interactions",
+			`- ${dailyNoteLink}`,
+			"",
+			"## Notes",
+			""
+		].join("\n");
+	}
+
 	appendToSection(content: string, sectionHeading: string, block: string): string {
 		const normalizedBlock = block.trim();
 		if (normalizedBlock.length === 0) {
@@ -41,6 +62,27 @@ export class MarkdownService {
 		}
 
 		return `${segments.join(endOfLine.repeat(2))}${endOfLine}`;
+	}
+
+	appendUniqueLineToSection(
+		content: string,
+		sectionHeading: string,
+		line: string
+	): string {
+		const lines = content.split(/\r?\n/);
+		const sectionIndex = lines.findIndex(
+			(existingLine) => existingLine.trimEnd() === sectionHeading
+		);
+
+		if (sectionIndex !== -1) {
+			const nextSectionIndex = this.findNextSectionIndex(lines, sectionIndex + 1);
+			const sectionLines = lines.slice(sectionIndex + 1, nextSectionIndex);
+			if (sectionLines.some((existingLine) => existingLine.trim() === line.trim())) {
+				return content;
+			}
+		}
+
+		return this.appendToSection(content, sectionHeading, line);
 	}
 
 	private findNextSectionIndex(lines: readonly string[], start: number): number {
