@@ -30,6 +30,15 @@ export class FileService {
 		await this.vault.process(file, transform);
 	}
 
+	async updateOrCreateTextFile(
+		path: string,
+		initialContent: string,
+		transform: (content: string) => string
+	): Promise<void> {
+		const file = await this.getOrCreateFile(path, initialContent);
+		await this.processFile(file, transform);
+	}
+
 	private getFile(path: string): TFile | null {
 		const file = this.vault.getAbstractFileByPath(path);
 		if (file instanceof TFolder) {

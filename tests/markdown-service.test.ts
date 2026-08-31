@@ -67,6 +67,36 @@ describe("MarkdownService", () => {
 		expect(second.match(/### 中文标题 \[链接\]/g)).toHaveLength(2);
 		expect(second).toContain("正文包含 [[双链]]、*强调* 与 # 符号");
 	});
+
+	it("creates a person note with first-met and interaction sections", () => {
+		const result = service.createPersonNote(
+			"王XX",
+			"2026-08-16",
+			"[[2026-08-16]]"
+		);
+
+		expect(result).toContain("# 王XX\n\n## Basic Info");
+		expect(result).toContain("## First Met\n2026-08-16");
+		expect(result).toContain("## Interactions\n- [[2026-08-16]]");
+		expect(result).toContain("## Notes\n");
+	});
+
+	it("appends a unique interaction without duplicating an existing line", () => {
+		const original = "# 王XX\n\n## Notes\n保留内容。\n";
+		const first = service.appendUniqueLineToSection(
+			original,
+			"## Interactions",
+			"- [[2026-08-16]]"
+		);
+		const second = service.appendUniqueLineToSection(
+			first,
+			"## Interactions",
+			"- [[2026-08-16]]"
+		);
+
+		expect(second).toContain("## Notes\n保留内容。");
+		expect(second.match(/- \[\[2026-08-16\]\]/g)).toHaveLength(1);
+	});
 });
 
 describe("Event block", () => {

@@ -1,6 +1,5 @@
 import { moment, normalizePath } from "obsidian";
 import type { Moment } from "moment";
-import type { TFile } from "obsidian";
 
 import type { DayWeaveSettings } from "../settings/settings";
 import type { FileService } from "./file-service";
@@ -11,6 +10,11 @@ type MomentFactory = () => Moment;
 // Obsidian exposes a callable Moment factory, while its namespace-style type import
 // loses the call signature under strict ES module interop.
 const createCurrentMoment = moment as unknown as MomentFactory;
+
+export interface DailyNoteWriteResult {
+	path: string;
+	isoDate: string;
+}
 
 export class DailyNoteService {
 	private writeQueue: Promise<void> = Promise.resolve();
@@ -25,7 +29,7 @@ export class DailyNoteService {
 		block: string,
 		settings: DayWeaveSettings,
 		date: Moment = createCurrentMoment()
-	): Promise<TFile> {
+	): Promise<DailyNoteWriteResult> {
 		const operation = this.writeQueue.then(() =>
 			this.appendBlockNow(sectionHeading, block, settings, date)
 		);
@@ -41,7 +45,7 @@ export class DailyNoteService {
 		block: string,
 		settings: DayWeaveSettings,
 		date: Moment
-	): Promise<TFile> {
+	): Promise<DailyNoteWriteResult> {
 		const isoDate = date.format("YYYY-MM-DD");
 		const filename = `${date.format(settings.dateFormat)}.md`;
 		const notePath = normalizePath(
@@ -56,6 +60,6 @@ export class DailyNoteService {
 			this.markdownService.appendToSection(content, sectionHeading, block)
 		);
 
-		return file;
+		return { path: file.path, isoDate };
 	}
 }

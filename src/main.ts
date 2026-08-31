@@ -1,6 +1,7 @@
 import { Notice, Plugin } from "obsidian";
 
 import { EVENT_BLOCK } from "./blocks/event";
+import { PEOPLE_BLOCK } from "./blocks/people";
 import { VIEW_TYPE_DAYWEAVE_DASHBOARD } from "./constants";
 import { BlockRegistry } from "./core/block-registry";
 import { JournalService } from "./core/journal-service";
@@ -8,6 +9,7 @@ import { MarkdownService } from "./core/markdown-service";
 import { BlockModal } from "./modals/block-modal";
 import { DailyNoteService } from "./services/daily-note-service";
 import { FileService } from "./services/file-service";
+import { PeopleService } from "./services/people-service";
 import { DayWeaveSettingTab } from "./settings/settings-tab";
 import { parseSettings } from "./settings/settings";
 import type { DayWeaveSettings } from "./settings/settings";
@@ -49,6 +51,12 @@ export default class DayWeavePlugin extends Plugin {
 			callback: () => this.openBlockModal(EVENT_BLOCK.id)
 		});
 
+		this.addCommand({
+			id: "add-person",
+			name: "Add Person",
+			callback: () => this.openBlockModal(PEOPLE_BLOCK.id)
+		});
+
 		this.addSettingTab(new DayWeaveSettingTab(this.app, this));
 
 		this.app.workspace.onLayoutReady(() => {
@@ -68,6 +76,7 @@ export default class DayWeavePlugin extends Plugin {
 
 	private registerBlocks(): void {
 		this.blockRegistry.register(EVENT_BLOCK);
+		this.blockRegistry.register(PEOPLE_BLOCK);
 	}
 
 	private initializeServices(): void {
@@ -77,6 +86,11 @@ export default class DayWeavePlugin extends Plugin {
 		this.journalService = new JournalService(
 			this.blockRegistry,
 			dailyNoteService
+		);
+		const peopleService = new PeopleService(fileService, markdownService);
+		this.journalService.registerPostProcessor(
+			PEOPLE_BLOCK.id,
+			(context) => peopleService.recordInteraction(context)
 		);
 	}
 
@@ -88,12 +102,17 @@ export default class DayWeavePlugin extends Plugin {
 		}
 
 		new BlockModal(this.app, definition, async (data) => {
-			const path = await this.journalService.capture(
+			const result = await this.journalService.capture(
 				definition.id,
 				data,
 				this.settings
 			);
-			new Notice(`${definition.name} saved to ${path}`);
+			const savedMessage = `${definition.name} saved to ${result.dailyNotePath}`;
+			if (result.warnings.length > 0) {
+				new Notice(`${savedMessage}\n${result.warnings.join("\n")}`, 8000);
+				return;
+			}
+			new Notice(savedMessage);
 		}).open();
 	}
 

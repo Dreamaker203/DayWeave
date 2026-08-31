@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { EVENT_BLOCK } from "../src/blocks/event";
+import { PEOPLE_BLOCK } from "../src/blocks/people";
 import { BlockRegistry } from "../src/core/block-registry";
 import { JournalService } from "../src/core/journal-service";
 import { DEFAULT_SETTINGS } from "../src/settings/settings";
@@ -26,7 +27,10 @@ describe("JournalService", () => {
 	it("validates required fields outside the UI", async () => {
 		const registry = new BlockRegistry();
 		registry.register(EVENT_BLOCK);
-		const appendBlock = vi.fn(async () => ({ path: "Daily/2026-08-16.md" }));
+		const appendBlock = vi.fn(async () => ({
+			path: "Daily/2026-08-16.md",
+			isoDate: "2026-08-16"
+		}));
 		const service = new JournalService(registry, { appendBlock });
 
 		await expect(
@@ -38,20 +42,51 @@ describe("JournalService", () => {
 	it("renders and forwards a valid block without type branching", async () => {
 		const registry = new BlockRegistry();
 		registry.register(EVENT_BLOCK);
-		const appendBlock = vi.fn(async () => ({ path: "Daily/2026-08-16.md" }));
+		const appendBlock = vi.fn(async () => ({
+			path: "Daily/2026-08-16.md",
+			isoDate: "2026-08-16"
+		}));
 		const service = new JournalService(registry, { appendBlock });
 
-		const path = await service.capture(
+		const result = await service.capture(
 			"event",
 			{ title: "第一次记录" },
 			{ ...DEFAULT_SETTINGS }
 		);
 
-		expect(path).toBe("Daily/2026-08-16.md");
+		expect(result).toEqual({
+			dailyNotePath: "Daily/2026-08-16.md",
+			isoDate: "2026-08-16",
+			warnings: []
+		});
 		expect(appendBlock).toHaveBeenCalledWith(
 			"## ✨ Events",
 			"### 第一次记录",
 			{ ...DEFAULT_SETTINGS }
 		);
+	});
+
+	it("reports post-processor failures without turning a saved entry into a retry", async () => {
+		const registry = new BlockRegistry();
+		registry.register(PEOPLE_BLOCK);
+		const appendBlock = vi.fn(async () => ({
+			path: "Daily/2026-08-16.md",
+			isoDate: "2026-08-16"
+		}));
+		const service = new JournalService(registry, { appendBlock });
+		service.registerPostProcessor("people", async () => {
+			throw new Error("People folder is blocked");
+		});
+
+		const result = await service.capture(
+			"people",
+			{ name: "王XX" },
+			{ ...DEFAULT_SETTINGS }
+		);
+
+		expect(result.dailyNotePath).toBe("Daily/2026-08-16.md");
+		expect(result.warnings).toEqual([
+			"Related note update failed: People folder is blocked"
+		]);
 	});
 });
