@@ -118,4 +118,15 @@ describe("Event block", () => {
 		);
 		expect(result).not.toContain("为什么值得记录");
 	});
+
+	it("creates a concise heading from the core answer when no title is provided", () => {
+		const result = EVENT_BLOCK.render({
+			title: "",
+			whatHappened: "和团队完成了第一次真实用户访谈。\n大家发现原来的假设并不成立。"
+		});
+
+		expect(result).toContain(
+			"### 和团队完成了第一次真实用户访谈。 大家发现原来的假设并不成立。"
+		);
+	});
 });

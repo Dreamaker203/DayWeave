@@ -21,6 +21,18 @@ describe("BlockRegistry", () => {
 
 		expect(() => registry.register(EVENT_BLOCK)).toThrow(/already registered/);
 	});
+
+	it("rejects a definition whose primary capture field does not exist", () => {
+		const registry = new BlockRegistry();
+
+		expect(() =>
+			registry.register({
+				...EVENT_BLOCK,
+				id: "broken-event",
+				capture: { primaryFieldId: "missing" }
+			})
+		).toThrow(/unknown primary field/);
+	});
 });
 
 describe("JournalService", () => {
@@ -34,8 +46,8 @@ describe("JournalService", () => {
 		const service = new JournalService(registry, { appendBlock });
 
 		await expect(
-			service.capture("event", { title: "  " }, { ...DEFAULT_SETTINGS })
-		).rejects.toThrow("Required field is missing: 标题");
+			service.capture("event", { whatHappened: "  " }, { ...DEFAULT_SETTINGS })
+		).rejects.toThrow("Required field is missing: 发生了什么");
 		expect(appendBlock).not.toHaveBeenCalled();
 	});
 
@@ -50,7 +62,7 @@ describe("JournalService", () => {
 
 		const result = await service.capture(
 			"event",
-			{ title: "第一次记录" },
+			{ whatHappened: "第一次记录" },
 			{ ...DEFAULT_SETTINGS }
 		);
 
@@ -61,7 +73,7 @@ describe("JournalService", () => {
 		});
 		expect(appendBlock).toHaveBeenCalledWith(
 			"## ✨ Events",
-			"### 第一次记录",
+			"### 第一次记录\n\n**发生了什么**\n\n第一次记录",
 			{ ...DEFAULT_SETTINGS }
 		);
 	});

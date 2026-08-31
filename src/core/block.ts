@@ -8,10 +8,15 @@ export interface JournalFieldDefinition {
 	id: string;
 	label: string;
 	type: JournalFieldType;
+	prompt?: string;
 	placeholder?: string;
 	description?: string;
 	required?: boolean;
 	rows?: number;
+}
+
+export interface JournalCaptureDefinition {
+	primaryFieldId: string;
 }
 
 export interface JournalBlockDefinition {
@@ -20,6 +25,7 @@ export interface JournalBlockDefinition {
 	icon: string;
 	description: string;
 	sectionHeading: string;
+	capture: JournalCaptureDefinition;
 	fields: readonly JournalFieldDefinition[];
 	render(data: JournalBlockData): string;
 }

@@ -140,49 +140,140 @@
 }
 
 .dayweave-block-modal {
-	width: min(640px, calc(100vw - 32px));
+	width: min(680px, calc(100vw - 32px));
+}
+
+.dayweave-block-modal .modal-content {
+	padding-top: 8px;
+}
+
+.dayweave-block-modal__meta {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 8px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	letter-spacing: 0.02em;
+}
+
+.dayweave-block-modal__progress {
+	height: 3px;
+	overflow: hidden;
+	margin-bottom: 30px;
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-border);
+}
+
+.dayweave-block-modal__progress-value {
+	height: 100%;
+	border-radius: inherit;
+	background: var(--interactive-accent);
+	transition: width 180ms ease;
+}
+
+.dayweave-block-modal__question {
+	margin: 0 0 12px;
+	color: var(--text-normal);
+	font-size: clamp(1.35rem, 3vw, 1.75rem);
+	font-weight: var(--font-semibold);
+	line-height: 1.35;
 }
 
 .dayweave-block-modal__description {
-	margin: 0 0 18px;
+	margin: -4px 0 14px;
 	color: var(--text-muted);
 }
 
-.dayweave-block-modal .setting-item {
-	align-items: flex-start;
+.dayweave-block-modal__input {
+	margin-top: 16px;
 }
 
-.dayweave-block-modal .setting-item-info {
-	flex: 0 0 34%;
-}
-
-.dayweave-block-modal .setting-item-control,
-.dayweave-block-modal input[type="text"],
-.dayweave-block-modal input[type="date"],
-.dayweave-block-modal textarea {
+.dayweave-block-modal__input textarea,
+.dayweave-block-modal__input input[type="text"],
+.dayweave-block-modal__input input[type="date"] {
+	box-sizing: border-box;
 	width: 100%;
+	border-color: var(--background-modifier-border);
+	background: var(--background-primary-alt);
+	color: var(--text-normal);
+	font-size: var(--font-ui-medium);
+	line-height: 1.6;
 }
 
-.dayweave-block-modal textarea {
-	min-height: 84px;
+.dayweave-block-modal__input textarea:focus,
+.dayweave-block-modal__input input:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.dayweave-block-modal__primary-input {
+	min-height: 190px;
+	padding: 16px;
 	resize: vertical;
 }
 
-.dayweave-block-modal__actions {
+.dayweave-block-modal__secondary-input {
+	min-height: 116px;
+	padding: 13px 14px;
+	resize: vertical;
+}
+
+.dayweave-block-modal__input input.dayweave-block-modal__secondary-input {
+	min-height: auto;
+}
+
+.dayweave-block-modal__toggle {
 	display: flex;
-	justify-content: flex-end;
+	align-items: center;
 	gap: 10px;
-	margin-top: 22px;
+	min-height: 52px;
+	padding: 0 14px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--input-radius);
+	background: var(--background-primary-alt);
+}
+
+.dayweave-block-modal__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-top: 24px;
+	padding-top: 16px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.dayweave-block-modal__quiet-actions,
+.dayweave-block-modal__step-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.dayweave-block-modal__shortcut {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
 }
 
 @media (max-width: 650px) {
-	.dayweave-block-modal .setting-item {
-		flex-direction: column;
-		gap: 10px;
+	.dayweave-block-modal__primary-input {
+		min-height: 150px;
 	}
 
-	.dayweave-block-modal .setting-item-info,
-	.dayweave-block-modal .setting-item-control {
-		width: 100%;
+	.dayweave-block-modal__footer {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.dayweave-block-modal__quiet-actions,
+	.dayweave-block-modal__step-actions {
+		justify-content: flex-end;
+		flex-wrap: wrap;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dayweave-block-modal__progress-value {
+		transition: none;
 	}
 }

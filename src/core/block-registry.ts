@@ -7,6 +7,15 @@ export class BlockRegistry {
 		if (this.definitions.has(definition.id)) {
 			throw new Error(`A journal block with id "${definition.id}" is already registered.`);
 		}
+		if (
+			!definition.fields.some(
+				(field) => field.id === definition.capture.primaryFieldId
+			)
+		) {
+			throw new Error(
+				`Journal block "${definition.id}" references an unknown primary field "${definition.capture.primaryFieldId}".`
+			);
+		}
 
 		this.definitions.set(definition.id, definition);
 	}

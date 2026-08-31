@@ -12,6 +12,18 @@ export function normalizeHeadingText(value: string): string {
 	return value.replace(/\s*\r?\n\s*/g, " ").trim();
 }
 
+export function createEntryHeading(
+	preferred: string,
+	fallback: string,
+	defaultText: string
+): string {
+	const heading = normalizeHeadingText(preferred || fallback) || defaultText;
+	const characters = Array.from(heading);
+	return characters.length > 60
+		? `${characters.slice(0, 60).join("")}…`
+		: heading;
+}
+
 export function appendLabeledField(
 	target: string[],
 	label: string,
