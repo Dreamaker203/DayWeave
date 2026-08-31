@@ -45,12 +45,29 @@ describe("Insight block", () => {
 		);
 	});
 
-	it("requires both a title and the core realization", () => {
+	it("requires only the core realization", () => {
 		expect(
 			findMissingRequiredField(INSIGHT_BLOCK, {
-				title: "职业选择",
+				title: "",
 				realization: "  "
 			})?.id
 		).toBe("realization");
+		expect(
+			findMissingRequiredField(INSIGHT_BLOCK, {
+				title: "",
+				realization: "真正的效率来自减少注意力切换。"
+			})
+		).toBeUndefined();
+	});
+
+	it("uses the realization as a heading when the optional title is empty", () => {
+		const result = INSIGHT_BLOCK.render({
+			title: "",
+			realization: "真正的效率来自减少注意力切换。",
+			action: "关闭非必要通知。"
+		});
+
+		expect(result).toContain("### 真正的效率来自减少注意力切换。");
+		expect(result).toContain("**之后准备怎么做**\n\n关闭非必要通知。");
 	});
 });

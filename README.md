@@ -6,7 +6,7 @@ DayWeave 是一个面向 Obsidian 的结构化人生记录插件。它帮助你�
 
 ## 当前版本
 
-V0.1 Phase 5 提供 Event、People、Learning 与 Insight 四个可实际使用的记录流程：
+V0.1 Phase 6 提供 Event、People、Learning 与 Insight 四个可实际使用的记录流程，并将记录体验升级为渐进式对话捕捉：
 
 - DayWeave Dashboard 与六种记录入口
 - Obsidian Ribbon 图标
@@ -14,7 +14,9 @@ V0.1 Phase 5 提供 Event、People、Learning 与 Insight 四个可实际使用�
 - Daily Notes、People 与界面设置
 - 深色、浅色和自定义主题友好的原生 CSS
 - `JournalBlockDefinition` 与 `BlockRegistry`
-- 通用结构化 Block Modal，支持 `Cmd/Ctrl + Enter` 保存
+- Progressive Disclosure Block Modal，每次只呈现一个问题
+- 回答核心问题后即可立即保存，也可通过“继续 / 跳过”深入补充
+- 所有步骤支持 `Cmd/Ctrl + Enter` 快速保存
 - Event Block 按需创建 Daily Note，并安全追加到 `## ✨ Events`
 - `DayWeave: Add Event` 命令
 - People Block、`DayWeave: Add Person` 命令与人物双链
@@ -30,7 +32,7 @@ Idea 和 Decision 仍显示后续阶段提示，不会修改 Vault。
 src/
 ├── blocks/                    # 独立 Block 定义与 Markdown 渲染
 ├── core/                      # Registry、Journal 协调和纯 Markdown 服务
-├── modals/                    # 数据驱动的通用结构化表单
+├── modals/                    # 渐进式捕捉会话与单问题 Modal
 ├── services/                  # Daily Note 与 Vault 文件边界
 ├── main.ts                    # 插件生命周期与 Obsidian 集成
 ├── constants.ts               # 稳定标识与文案常量
@@ -76,7 +78,9 @@ npm run dev
 - 命令面板可以执行 `DayWeave: Open Today`。
 - 六张卡片在深色与浅色主题下均清晰可读。
 - 设置页可以保存 Daily Notes Folder、Date Format、People Folder、自动创建人物页面与启动时打开 Dashboard。
-- 点击 Event 或运行 `DayWeave: Add Event` 可以打开结构化表单。
+- 点击任意已启用 Block 后，默认只看到一个核心问题和一个大文本区域。
+- 回答核心问题后可直接保存；“继续”逐步显示补充问题，“跳过”不会产生空内容。
+- 返回上一步时已填写内容仍然保留，任意步骤均可使用 `Cmd/Ctrl + Enter` 保存。
 - 保存后按需创建当天 Daily Note；已有文件和已有 Section 不会被覆盖。
 - 同一天可以连续添加多条 Event，其他二级 Section 保持原位。
 - People 表单保存后会写入 `## 👥 People`，并在开关启用时创建或更新人物页面。
