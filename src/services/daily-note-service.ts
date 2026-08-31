@@ -2,6 +2,7 @@ import { moment, normalizePath } from "obsidian";
 import type { Moment } from "moment";
 
 import type { DayWeaveSettings } from "../settings/settings";
+import { createTimelineMarker } from "../core/timeline";
 import type { FileService } from "./file-service";
 import type { MarkdownService } from "../core/markdown-service";
 
@@ -56,8 +57,13 @@ export class DailyNoteService {
 			this.markdownService.createDailyNote(isoDate)
 		);
 
+		const timestampedBlock = `${createTimelineMarker(date.format("HH:mm"))}\n${block}`;
 		await this.fileService.processFile(file, (content) =>
-			this.markdownService.appendToSection(content, sectionHeading, block)
+			this.markdownService.appendToSection(
+				content,
+				sectionHeading,
+				timestampedBlock
+			)
 		);
 
 		return { path: file.path, isoDate };

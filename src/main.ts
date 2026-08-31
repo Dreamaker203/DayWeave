@@ -12,15 +12,17 @@ import { BlockModal } from "./modals/block-modal";
 import { DailyNoteService } from "./services/daily-note-service";
 import { FileService } from "./services/file-service";
 import { PeopleService } from "./services/people-service";
+import { TimelineService } from "./services/timeline-service";
 import { DayWeaveSettingTab } from "./settings/settings-tab";
 import { parseSettings } from "./settings/settings";
 import type { DayWeaveSettings } from "./settings/settings";
-import { DayWeaveDashboardView } from "./views/dashboard-view";
+import { DayWeaveTodayView } from "./views/today-view";
 
 export default class DayWeavePlugin extends Plugin {
 	settings!: DayWeaveSettings;
 	private readonly blockRegistry = new BlockRegistry();
 	private journalService!: JournalService;
+	private timelineService!: TimelineService;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -30,9 +32,12 @@ export default class DayWeavePlugin extends Plugin {
 		this.registerView(
 			VIEW_TYPE_DAYWEAVE_DASHBOARD,
 			(leaf) =>
-				new DayWeaveDashboardView(leaf, this.blockRegistry, (blockId) => {
-					this.openBlockModal(blockId);
-				})
+				new DayWeaveTodayView(
+					leaf,
+					this.blockRegistry,
+					{ loadToday: () => this.timelineService.loadToday(this.settings) },
+					(blockId) => this.openBlockModal(blockId)
+				)
 		);
 
 		this.addRibbonIcon("calendar-heart", "Open DayWeave", () => {
@@ -99,6 +104,7 @@ export default class DayWeavePlugin extends Plugin {
 		const fileService = new FileService(this.app.vault);
 		const markdownService = new MarkdownService();
 		const dailyNoteService = new DailyNoteService(fileService, markdownService);
+		this.timelineService = new TimelineService(fileService, this.blockRegistry);
 		this.journalService = new JournalService(
 			this.blockRegistry,
 			dailyNoteService
@@ -126,10 +132,28 @@ export default class DayWeavePlugin extends Plugin {
 			const savedMessage = `${definition.name} saved to ${result.dailyNotePath}`;
 			if (result.warnings.length > 0) {
 				new Notice(`${savedMessage}\n${result.warnings.join("\n")}`, 8000);
-				return;
 			}
-			new Notice(savedMessage);
+			try {
+				await this.refreshTodayViews();
+				await this.openDashboard();
+			} catch (error: unknown) {
+				const message = error instanceof Error ? error.message : "Unknown error";
+				new Notice(`记录已保存，但 Today 页面刷新失败：${message}`, 8000);
+			}
 		}).open();
+	}
+
+	private async refreshTodayViews(): Promise<void> {
+		const leaves = this.app.workspace.getLeavesOfType(
+			VIEW_TYPE_DAYWEAVE_DASHBOARD
+		);
+		await Promise.all(
+			leaves.map(async (leaf) => {
+				if (leaf.view instanceof DayWeaveTodayView) {
+					await leaf.view.refresh();
+				}
+			})
+		);
 	}
 
 	private async loadSettings(): Promise<void> {

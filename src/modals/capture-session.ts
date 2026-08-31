@@ -38,6 +38,10 @@ export class CaptureSession {
 		return this.data[this.currentField.id];
 	}
 
+	get nextField(): JournalFieldDefinition | undefined {
+		return this.orderedFields[this.currentIndex + 1];
+	}
+
 	get position(): number {
 		return this.currentIndex + 1;
 	}
