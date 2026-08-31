@@ -1,6 +1,7 @@
 import { Notice, Plugin } from "obsidian";
 
 import { EVENT_BLOCK } from "./blocks/event";
+import { INSIGHT_BLOCK } from "./blocks/insight";
 import { LEARNING_BLOCK } from "./blocks/learning";
 import { PEOPLE_BLOCK } from "./blocks/people";
 import { VIEW_TYPE_DAYWEAVE_DASHBOARD } from "./constants";
@@ -64,6 +65,12 @@ export default class DayWeavePlugin extends Plugin {
 			callback: () => this.openBlockModal(LEARNING_BLOCK.id)
 		});
 
+		this.addCommand({
+			id: "add-insight",
+			name: "Add Insight",
+			callback: () => this.openBlockModal(INSIGHT_BLOCK.id)
+		});
+
 		this.addSettingTab(new DayWeaveSettingTab(this.app, this));
 
 		this.app.workspace.onLayoutReady(() => {
@@ -85,6 +92,7 @@ export default class DayWeavePlugin extends Plugin {
 		this.blockRegistry.register(EVENT_BLOCK);
 		this.blockRegistry.register(PEOPLE_BLOCK);
 		this.blockRegistry.register(LEARNING_BLOCK);
+		this.blockRegistry.register(INSIGHT_BLOCK);
 	}
 
 	private initializeServices(): void {

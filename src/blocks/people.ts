@@ -4,6 +4,7 @@ import type {
 	JournalFieldDefinition
 } from "../core/block";
 import { createPersonIdentity, formatTags } from "../utils/person-identity";
+import { appendLabeledField, readTextField } from "./block-rendering";
 
 const PEOPLE_FIELDS: readonly JournalFieldDefinition[] = [
 	{
@@ -57,28 +58,21 @@ export const PEOPLE_BLOCK: JournalBlockDefinition = {
 	sectionHeading: "## 👥 People",
 	fields: PEOPLE_FIELDS,
 	render(data: JournalBlockData): string {
-		const identity = createPersonIdentity(readText(data, "name"));
+		const identity = createPersonIdentity(readTextField(data, "name"));
 		const sections: string[] = [`### ${identity.wikiLink}`];
 
-		appendField(sections, "认识场景", readText(data, "context"));
-		appendField(sections, "第一印象", readText(data, "impression"));
-		appendField(sections, "从 Ta 身上学到", readText(data, "learned"));
-		appendField(sections, "后续", readText(data, "followUp"));
+		appendLabeledField(sections, "认识场景", readTextField(data, "context"));
+		appendLabeledField(sections, "第一印象", readTextField(data, "impression"));
+		appendLabeledField(
+			sections,
+			"从 Ta 身上学到",
+			readTextField(data, "learned")
+		);
+		appendLabeledField(sections, "后续", readTextField(data, "followUp"));
 
-		const tags = formatTags(readText(data, "tags"));
-		appendField(sections, "Tags", tags);
+		const tags = formatTags(readTextField(data, "tags"));
+		appendLabeledField(sections, "Tags", tags);
 
 		return sections.join("\n\n");
 	}
 };
-
-function readText(data: JournalBlockData, fieldId: string): string {
-	const value = data[fieldId];
-	return typeof value === "string" ? value.trim() : "";
-}
-
-function appendField(target: string[], label: string, value: string): void {
-	if (value.length > 0) {
-		target.push(`**${label}**\n\n${value}`);
-	}
-}
